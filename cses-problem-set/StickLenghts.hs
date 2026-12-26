@@ -1,22 +1,30 @@
 module Main where
- 
-import Data.List (sort)
- 
-solver :: Int -> [Int] -> Int
-solver n ls
-  | n `mod` 2 == 1 = solverH (ls !! (n `div` 2)) ls
-  | otherwise  = solverH (ls !! ((n `div` 2) - 1)) ls
-    where
-        solverH :: Int -> [Int] -> Int
-        solverH _ [] = 0
-        solverH middleValue (x:xs) = abs (x - middleValue) + solverH middleValue xs
- 
-main :: IO()
-main = do
-  nLine <- getLine
-  let n = read nLine :: Int
-  numbersLine <- getLine
-  let inputls = map read (words numbersLine) :: [Int]
-  print (solver n (sort inputls))
 
-  
+import Data.Char (isSpace, ord)
+import Data.List (foldl', sort)
+
+parseInts :: String -> [Int]
+parseInts s = case dropWhile isSpace s of
+  "" -> []
+  xs -> goPos 0 xs
+  where
+    goPos acc [] = [acc]
+    goPos acc (c : cs)
+      | c >= '0' && c <= '9' = goPos (acc * 10 + (ord c - 48)) cs
+      | otherwise = acc : parseInts cs
+
+solver :: Int -> [Int] -> Int
+solver n ls = (midIdx * middleValue - sumLeft) + (sumRight - (n - midIdx) * middleValue)
+  where
+    sorted = sort ls
+    midIdx = (n - 1) `div` 2
+    (left, middleValue : rightRest) = splitAt midIdx sorted
+    sumLeft = foldl' (+) 0 left
+    sumRight = foldl' (+) middleValue rightRest
+
+main :: IO ()
+main = do
+  contents <- getContents
+  case parseInts contents of
+    (n : xs) -> print (solver n (take n xs))
+    [] -> return ()
